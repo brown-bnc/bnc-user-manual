@@ -47,9 +47,9 @@ The aim of this step is to make our behavioral data BIDS compatible and facilita
 {% hint style="info" %}
 How will these timing files differ from those in a single subject pipeline?
 
-* The tsv files are the same- they are still created per subject, session, and run. They are separated by task (checks, keypress), but not by condition (left, right).
-* For the first level analysis, we only input data from session 1 into the AFNI regression. Since there are two runs per session, the 1D files had 2 rows. These files are separated by both task and condition (e.g. left\_keypress.1D, right\_checks.1D).
-* For the second level analysis, the AFNI 1D files will contain 4 rows. These rows correspond to the two runs from session 1 and the two runs from session 2. By including all runs from both sessions in one file, we can include all data per subject in the regression.
+* The tsv files are the same- they are still created per subject, session, and run. Each tsv file contains information on all task timing (left checks, right checks, left keypress, right keypress).&#x20;
+* For the single subject analysis (first level), we only used data from session 1. Since there are two runs per session, the 1D files had 2 rows. Those files were separated by both task and condition (e.g. left\_keypress.1D, right\_checks.1D).
+* For the group analysis (first level), we will include data from both sessions. Thus, the AFNI 1D files will contain 4 rows. These rows correspond to the two runs from session 1 and the two runs from session 2. By including all runs from both sessions in one file, we can include all data per subject in the regression.
 {% endhint %}
 
 ### Download the psychopy behavioral timing files (csv)
@@ -86,7 +86,7 @@ In this tutorial, we will include the data from both runs of each session (4 run
 
 Here you can download our example python processing script (`preprocess_behavior.py` ), the batch script that will be used to run it (`run_preprocess_behavior.sh` ), and the text file containing subject IDs (`subjects.txt`). Save these so they can be accessed on your oscar account. Open the batch script run\_preprocess\_behavior.sh and fill in your email and the path to your bids directory.
 
-{% file src="../../../.gitbook/assets/behavior_preprocessing_scripts.zip" %}
+{% file src="../../../.gitbook/assets/behavior_preprocessing_scripts (1).zip" %}
 
 ### Run the batch script
 
@@ -94,9 +94,9 @@ To run the batch script, which will then launch multiple iterations of the prepr
 
 If you are unable to run this script for any reason, you can download the events.tsv output files here, and manually place them in each respective directory, i.e.: `$bidsdir/sub-xxx/ses-xx/func/` . Similarly, you can download the .1D files and manually place them in a new folder called `$bidsdir/derivatives/afni/sub-xxx/stimtimes/`.
 
-{% file src="../../../.gitbook/assets/Demodat2_events_tsv_files.zip" %}
+{% file src="../../../.gitbook/assets/Demodat2_events_tsv_files (1).zip" %}
 
-{% file src="../../../.gitbook/assets/Demodat2_events_1D_files.zip" %}
+{% file src="../../../.gitbook/assets/Demodat2_events_1D_files (2).zip" %}
 
 ## Step 3: Prepare fMRI data for preprocessing by warping to standard space
 
@@ -131,7 +131,7 @@ cd $outdir
 # Run sswarper2 on ses-01 data for each subject
 
 sswarper2             \
-        -input $bidsdir/$subID/ses-01/anat/${subID}_ses-01_acq-memprageRMS_T1w.nii.gz    \
+        -input $bidsdir/$subID/ses-01/anat/${subID}_ses-01_acq-memprageRMS_rec-refaced_T1w.nii.gz    \
         -base MNI152_2009_template_SSW.nii.gz             \
         -subid ${subID} -odir ${outdir} 
 ```
@@ -202,10 +202,10 @@ afni_proc.py \
     -mask_epi_anat yes \
     -blur_size 4.0 \
     -regress_stim_times \
-      $bidsdir/derivatives/afni/$subID/stimtimes/${subID}_checks_left_dualsession_stimtimes.1D \
-      $bidsdir/derivatives/afni/$subID/dualsession/stimtimes/${subID}_checks_right_dualsession_stimtimes.1D \
-      $bidsdir/derivatives/afni/$subID/dualsession/stimtimes/${subID}_keypress_left_dualsession_stimtimes.1D \
-      $bidsdir/derivatives/afni/$subID/dualsession/stimtimes/${subID}_keypress_right_dualsession_stimtimes.1D \
+      $bidsdir/derivatives/afni/$subID/stimtimes/${subID}_left_checks_stimtimes.1D \
+      $bidsdir/derivatives/afni/$subID/stimtimes/${subID}_right_checks_stimtimes.1D \
+      $bidsdir/derivatives/afni/$subID/stimtimes/${subID}_left_keypress_stimtimes.1D \
+      $bidsdir/derivatives/afni/$subID/stimtimes/${subID}_right_keypress_stimtimes.1D \
     -regress_stim_labels leftchx rightchx leftpress rightpress \
     -regress_basis_multi 'BLOCK(12,1)' 'BLOCK(12,1)' 'GAM' 'GAM' \
     -regress_opts_3dD -jobs 2 \
@@ -261,7 +261,7 @@ The -blocks flag lists the processing blocks that will be executed, in order:
 
 **For the visual hemifield localizer regression, we use:**
 
-`-regress_stim_times` to provide the stimulus timing files for this participant (sub-xxx\_checks\_left\_stimtimes.1D and sub-xxx\_checks\_right\_stimtimes.1D)
+`-regress_stim_times` to provide the stimulus timing files for this participant (sub-xxx\_left\_checks\_stimtimes.1D and sub-xxx\_right\_checks\_stimtimes.1D)
 
 `-regress_stim_labels` to assign those conditions the labels of "leftchx" and "rightchx" respectively
 
