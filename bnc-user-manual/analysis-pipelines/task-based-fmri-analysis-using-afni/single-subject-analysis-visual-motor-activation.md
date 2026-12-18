@@ -8,9 +8,9 @@ description: >-
 
 ## Step 1: Download data from XNAT and automatically convert to BIDS format with xnat-tools
 
-In this example, we will use the data from demodat2 participant 101, session 1. Running the following series of commands on the command line in Oscar will download the data we need, convert it to BIDS format, and run the BIDS validator to check for any issues. To do that, we will be using the xnat-tools [Oscar utility script](../../xnat-to-bids-intro/using-oscar/oscar-utility-script/).
+In this example, we will use the data from demodat2 participant 101, session 1. Running the following series of commands on the command line in Oscar will download the data, convert it to BIDS format, and run the BIDS validator to check for any issues. To do that, we will be using the xnat-tools [Oscar utility script](../../xnat-to-bids-intro/using-oscar/oscar-utility-script/).
 
-First, we need to create a configuration .toml file that contains some information xnat-tools needs to download the correct data and put it where we want. Let's call this file x2b\_demodat2\_config.toml and place wherever you'd like (simplest would be your home directory). Paste the following into your .toml file, and change `mail-user` to your email address. The script will default to placing the downloaded and BIDS-converted data in a folder called "bids-export" in your home directory; if you'd like to change this location, add a new line at the bottom with your desired path, i.e.: `bids_root="/oscar/home/<yourusername>/xnat-export"`. Make sure to save this .toml file when you are done editing.
+First, create a configuration .toml file that contains the information xnat-tools needs to download the correct data and put it in the desired location. Name this file x2b\_demodat2\_config.toml and place it wherever you'd like (simplest would be your home directory). Paste the following into your .toml file, and change `mail-user` to your email address. The script will default to placing the downloaded and BIDS-converted data in a folder called "bids-export" in your home directory; if you'd like to change this location, add a new line at the bottom with your desired path, i.e.: `bids_root="/oscar/home/<yourusername>/xnat-export"`. Make sure to save this .toml file when you are done editing.
 
 ```toml
 # Configuring arguments here will override default parameters.
@@ -25,11 +25,11 @@ sessions = [
 verbose=1
 ```
 
-To run the xnat-tools export and BIDS conversion, change directory to `/oscar/data/bnc/scripts/`. On the command line, type:
+To run the xnat-tools export and BIDS conversion, type on the command line:
 
 ```bash
 module load anaconda3
-python run_xnat2bids.py --config ~/x2b_demodat2_config.toml
+python /oscar/data/bnc/scripts/run_xnat2bids.py --config x2b_demodat2_config.toml
 ```
 
 If you named your .toml file differently or placed it somewhere other than your home directory, make sure to include the full path to your file and the correct filename. Enter your XNAT username and password when prompted.
@@ -66,27 +66,27 @@ To make our data BIDS compatible and facilitate future data sharing, we need to 
 Demodat subject 101 session 01 behavioral data.
 {% endfile %}
 
-Next, download our example python script make\_events.py, and run it from the command line with `python make_events_LRChx.py --bids_dir $bidsdir --subj sub-101 --sess ses-01`. For this script to run, you'll need both [numpy](https://numpy.org/install/) and [pandas](https://pandas.pydata.org/) installed in your python environment (if you're doing this on Oscar and you run `module load anaconda/latest`, you should be all set). This script will create BIDS-formatted events.tsv files corresponding to each functional run in `$bidsdir/sub-101/ses-01/func/`.
+Next, download our example python script make\_events.py, and run it from the command line with `python make_events_LRChx.py --bids_dir $bidsdir --subj sub-101 --sess ses-01`. For this script to run, you'll need both [numpy](https://numpy.org/install/) and [pandas](https://pandas.pydata.org/) installed in your python environment (if you're doing this on Oscar and you run `module load anaconda3`, you should be all set). This script will create BIDS-formatted events.tsv files corresponding to each functional run in `$bidsdir/sub-101/ses-01/func/`. To maintain BIDS validity, one events.tsv file is created per run, which contains the timing information for both tasks (checks and keypress).&#x20;
 
-{% file src="../../.gitbook/assets/make_events_LRChx (1).py" %}
-Example python script to read in csv files created by PsychoPy and create the events.tsv files corresponding to each fMRI run
+{% file src="../../.gitbook/assets/make_events_LRChx (2).py" %}
+Example python script to read in csv files created by PsychoPy and create the events.tsv file corresponding to each fMRI run.
 {% endfile %}
 
 If you are unable to run this script for any reason, you can download the events.tsv output files here, and manually place them in `$bidsdir/sub-101/ses-01/func/` .
 
-{% file src="../../.gitbook/assets/sub-101_ses-01_eventsfiles.zip" %}
+{% file src="../../.gitbook/assets/sub-101_ses-01_eventsfiles (1).zip" %}
 
 ## Step 3: Convert events.tsv files into AFNI stimulus timing files
 
-We needed to make those events.tsv files for BIDS compatibility, but in order to run our statistical analysis in AFNI, we need to transform them into .1D text files required by AFNI for specifying stimulus timing information. Instead of one file per run, as we had with the events.tsv files, here we need one file per condition (e.g. left hemifield checks or right button presses). These files are formatted to have one line per run of the task, specifying all the onset times for that condition. Since we collected two runs of the functional tasks, there should be two lines in this file. We have created an example python script make\_afni\_stimtimes\_LRChx.py, which you can run from the command line just as you did make\_events.py: `python make_afni_stimtimes_LRChx.py --bids_dir $bidsdir --subj sub-101 --sess ses-01` . This will create stimulus timing files in `$bidsdir/derivatives/afni/sub-101/ses-01/stimtimes/` .
+We needed to make those events.tsv files for BIDS compatibility, but in order to run our statistical analysis in AFNI, we need to transform them into .1D text files required by AFNI for specifying stimulus timing information. Instead of one file per run, as we had with the events.tsv files, here we need one file per condition (e.g. left hemifield checks or right button presses). These files contain one line per run of the task, specifying all the onset times for that condition. Since we collected two runs of the functional tasks, there should be two lines in this file. We have created an example python script make\_afni\_stimtimes\_LRChx.py, which you can run from the command line just as you did make\_events.py: `python make_afni_stimtimes_LRChx.py --bids_dir $bidsdir --subj sub-101 --sess ses-01` . This will create stimulus timing files in `$bidsdir/derivatives/afni/sub-101/ses-01/stimtimes/` .
 
-{% file src="../../.gitbook/assets/make_afni_stimtimes_LRChx (1).py" %}
-example python script to read in events.tsv files from each functional run and output the .1D stimulus timing files AFNI needs
+{% file src="../../.gitbook/assets/make_afni_stimtimes_LRChx (2).py" %}
+Example python script to read in events.tsv files from each functional run and output the .1D stimulus timing files that AFNI needs
 {% endfile %}
 
 If you are unable to run this script for any reason, you can download the .1D files here and manually place them in `$bidsdir/derivatives/afni/sub-101/ses-01/stimtimes/`.
 
-{% file src="../../.gitbook/assets/sub-101_ses-01_stimtimes.zip" %}
+{% file src="../../.gitbook/assets/sub-101_ses-01_afni_stimtimes.zip" %}
 
 ## Step 4: Use afni\_proc.py to create a simple preprocessing stream and run the general linear model for the checks task
 
@@ -160,7 +160,7 @@ module load afni
 afni_proc.py                                                         \
     -subj_id                  ${subID}_${sess}                               \
     -out_dir                  $bidsdir/derivatives/afni/$subID/$sess/$subID.results  \
-    -copy_anat                $bidsdir/$subID/$sess/anat/${subID}_${sess}_acq-memprageRMS_T1w.nii.gz        \
+    -copy_anat                $bidsdir/$subID/$sess/anat/${subID}_${sess}_acq-memprageRMS_rec-refaced_T1w.nii.gz        \
     -anat_has_skull           yes                                     \
     -dsets                    $bidsdir/$subID/$sess/func/*checks*nii*                 \
     -blocks                   tshift align volreg blur mask scale regress                          \
@@ -172,8 +172,8 @@ afni_proc.py                                                         \
     -volreg_align_e2a                                                \
     -mask_epi_anat            yes                                    \
     -blur_size                4.0                                    \
-    -regress_stim_times       $bidsdir/derivatives/afni/$subID/$sess/stimtimes/${subID}_checks_left_stimtimes.1D $bidsdir/derivatives/afni/$subID/$sess/stimtimes/${subID}_checks_right_stimtimes.1D  \
-                              $bidsdir/derivatives/afni/$subID/$sess/stimtimes/${subID}_keypress_left_stimtimes.1D $bidsdir/derivatives/afni/$subID/$sess/stimtimes/${subID}_keypress_right_stimtimes.1D   \
+    -regress_stim_times       $bidsdir/derivatives/afni/$subID/$sess/stimtimes/${subID}_left_checks_stimtimes.1D $bidsdir/derivatives/afni/$subID/$sess/stimtimes/${subID}_right_checks_stimtimes.1D  \
+                              $bidsdir/derivatives/afni/$subID/$sess/stimtimes/${subID}_left_keypress_stimtimes.1D $bidsdir/derivatives/afni/$subID/$sess/stimtimes/${subID}_right_keypress_stimtimes.1D   \
     -regress_stim_labels      leftchx rightchx leftpress rightpress                               \
     -regress_basis_multi      'BLOCK(12,1)' 'BLOCK(12,1)' 'GAM' 'GAM'                          \
     -regress_opts_3dD         -jobs 2                                \
